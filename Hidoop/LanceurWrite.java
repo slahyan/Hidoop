@@ -47,7 +47,14 @@ public class LanceurWrite implements Runnable {
 				nb_bit_ecr = size;
 			}
 			try {
+
+				long t1 = System.currentTimeMillis();
+				
 				nb_bit_envoye = HdfsServeur.writeFileInDN(i, adresse, port, localFSSourceFname, source, fmt, nb_bit_ecr, NbBlocs);
+				
+		        long t2 = System.currentTimeMillis();
+		        System.out.println("le bloc numéro " + i +" a été écrit pendant time in ms = "+(t2-t1));
+				
 				size = size - nb_bit_envoye;
 				if(nb_bit_envoye == 0) {
 					size = 0;

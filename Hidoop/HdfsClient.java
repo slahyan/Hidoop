@@ -52,18 +52,25 @@ public class HdfsClient {
 		taille = fichier.length() * 8; // la taille du fichier en bits
 		/* on détérmine le facteur de fragmentation*/
 		long Facteur_Fragmentation;
-		if(taille <= 10 * (long)(Math.pow(10, 6)) * 8) {  // taille <= 500 Ko
-			//la taille du fichier est inférieure à 500 Ko donc le facteur de fragmentation est égal à 1000 octet
-			Facteur_Fragmentation = (long) (1000 * 8);
-		}else if(taille <= 10 * (long)(Math.pow(10, 6)) * 8) {    // 500 Ko <= taille <= 10 Mo
-			//la taille du fichier est inférieure à 10 Mo donc le facteur de fragmentation est égal à 100 Ko
-			Facteur_Fragmentation = 100 * (long)(Math.pow(10, 3)) * 8;
-		}else if(10 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 150 * (long)(Math.pow(10, 6)) * 8){ // 10 Mo < taille <= 150 Mo
-			//la taille du fichier est inférieure à 150 Mo donc le facteur de fragmentation est égal à 4 Mo
-			Facteur_Fragmentation = 4 * (long)(Math.pow(10, 6)) * 8;
-		}else {
-			//sinon le facteur de fragmentation est égal à 32 Mo
+		if(taille <= 1 * (long)(Math.pow(10, 6)) * 8) {  // taille <= 1 mo
+			//la taille du fichier est inférieure à 1 mo donc le facteur de fragmentation est égal à 100 koctet
+//			Facteur_Fragmentation = 100 * (long)(Math.pow(10, 3)) * 8;
+			Facteur_Fragmentation = 300 * 8;
+		}else if( 1 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 30 * (long)(Math.pow(10, 6)) * 8) {    // 1 mo <= taille <= 30 Mo
+			//la taille du fichier est inférieure à 10 Mo donc le facteur de fragmentation est égal à 900 Ko
+			Facteur_Fragmentation = 900 * (long)(Math.pow(10, 3)) * 8;
+		}else if(30 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 150 * (long)(Math.pow(10, 6)) * 8){ // 30 Mo < taille <= 150 Mo
+			//la taille du fichier est inférieure à 150 Mo donc le facteur de fragmentation est égal à 5 Mo
+			Facteur_Fragmentation = 5 * (long)(Math.pow(10, 6)) * 8;
+		}else if(150 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 600 * (long)(Math.pow(10, 6)) * 8){ // 150 Mo < taille <= 600 Mo
+			//la taille du fichier est inférieure à 150 Mo donc le facteur de fragmentation est égal à 32 Mo
 			Facteur_Fragmentation = 32 * (long)(Math.pow(10, 6)) * 8;
+		}else if(600 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 1500 * (long)(Math.pow(10, 6)) * 8){ // 600 Mo < taille <= 1.5 Gb
+			//la taille du fichier est inférieure à 150 Mo donc le facteur de fragmentation est égal à 64 Mo
+			Facteur_Fragmentation = 64 * (long)(Math.pow(10, 6)) * 8;
+		}else {
+			//sinon le facteur de fragmentation est égal à 100 Mo
+			Facteur_Fragmentation = 100 * (long)(Math.pow(10, 6)) * 8;
 		}
 
 		/*Calcul du nombre de blocs*/
@@ -104,10 +111,13 @@ public class HdfsClient {
 		}
 		file.close();
 
+
+		
 		if (fichier.exists()) {
 			/* Récupération de la liste de machines (dataNode) où on va envoyer les fragments (Blocs) sous la forme "addresse@port*/
 			ArrayList<String> listeDeMachines = HdfsServeur.getDataNode(Commande.CMD_WRITE, localFSSourceFname,fmt,numbloc);
 			int numBlocs = listeDeMachines.size();
+			
 			/*chaque element est de la forme : adresse_de_DataNode@port_De_DataNode*/
 			System.out.println("facteur de fragmentation : " + Facteur_Fragmentation);
 			System.out.println("taille du fichier : " + taille);
@@ -133,10 +143,11 @@ public class HdfsClient {
 				System.out.println("le fichier n'existe pas ! veuillez ressayer");
 			}
 			catch (Exception e) {
+				System.out.println("Erreur ! veuillez ressayer");
 				e.printStackTrace();
 			}
 		} else {
-			System.out.println("Erreur : Fichier inexistant.");
+			System.out.println("Erreur : Fichier inexistant localement ou vous avez trompé du nom de fichier .");
 		}
 	}
 
@@ -145,6 +156,7 @@ public class HdfsClient {
 	 * @param localName : nom qu'on donnera au fichier resultat
 	 * @param fmt : format du fichier*/
 	public static void HdfsRead(String FileName, String localName, Format.Type fmt) {
+		 long t1 = System.currentTimeMillis();
 		/* récupération du noeud du fichier */
 		/* la liste contient les machines où les blocs du fichier existent, chaque machine a un bloc */
 		Map<String, String> MapInode = HdfsServeur.getListInode(Commande.CMD_READ, FileName, localName );
@@ -159,7 +171,8 @@ public class HdfsClient {
 					localName, fmt, MapInode, resultat );
 
 		}
-		System.out.println("Opération Read a été terminé");
+	    long t2 = System.currentTimeMillis();
+		System.out.println("Opération Read a été terminé" + " en temps de = "+(t2-t1) + " ms");
 	}
 
 
@@ -211,14 +224,21 @@ public class HdfsClient {
 						return;
 					}
 					try{
+				        long t1 = System.currentTimeMillis();
 						HdfsWrite(fmt, nameFile);
+				        long t2 = System.currentTimeMillis();
+				        System.out.println("Opération Write a été terminé en temps de " +(t2-t1) + " ms");
+				        continue;
 					}catch(NullPointerException c) {
 						System.out.println("le fichier n'existe pas ! veuillez ressayer");
 					}
 
 					continue;
 				}else if( commande.equals("delete")) {
+					 long t1 = System.currentTimeMillis();
 					HdfsDelete(nameFile);
+			        long t2 = System.currentTimeMillis();
+			        System.out.println("Opération Delete a été terminé en temps de " +(t2-t1) + " ms");
 					continue;
 				}
 			} catch (Exception ex) {
