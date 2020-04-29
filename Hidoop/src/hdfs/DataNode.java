@@ -1,4 +1,4 @@
-
+package hdfs;
 
 import java.io.File;
 import java.io.ObjectInputStream;
@@ -8,6 +8,11 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.HashMap;
 import java.util.Map;
+import formats.Format;
+import formats.LineFormat;
+import formats.KVFormat;
+import formats.KV;
+import config.Projet;
 
 
 /* Gestion de la connexion avec NameNode et Client - gestion de la création du fichier et des blocs*/

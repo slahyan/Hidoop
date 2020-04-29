@@ -1,4 +1,6 @@
+package hdfs;
 
+import formats.Format;
 import java.util.ArrayList;
 
 public class LanceurWrite implements Runnable {

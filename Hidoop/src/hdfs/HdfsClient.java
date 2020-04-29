@@ -1,7 +1,11 @@
+package hdfs;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Scanner;
+import formats.*;
+import config.Projet;
+
 public class HdfsClient {
 
 	private static void usage() {
