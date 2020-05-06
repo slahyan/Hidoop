@@ -33,8 +33,8 @@ public class DataNode {
 			InetAddress adresse = InetAddress.getLocalHost();
 			/* Connexion au NameNode */
 			InetAddress adrnamenode = InetAddress.getByName(NameNode.NameNodeadresse);
-//			Socket s = new Socket(Projet.address_NameNode, NameNode.portNameNodeData);
-			Socket s = new Socket(adresse, NameNode.portNameNodeData);
+			Socket s = new Socket(Projet.address_NameNode, NameNode.portNameNodeData);
+//			Socket s = new Socket(adresse, NameNode.portNameNodeData);
 			/* Récupération des objets de lecture et d'écriture sur le socket. */
 			ObjectOutputStream bw = new ObjectOutputStream(s.getOutputStream());
 			ObjectInputStream br = new ObjectInputStream(s.getInputStream());
@@ -74,8 +74,6 @@ public class DataNode {
 						}catch(java.net.SocketException ex) {
 							System.out.println("Erreur : socket a été fermé ! ");
 							continue;
-//						}catch(java.io.EOFException eof) {
-//							continue;
 						}catch(Exception e) {
 							e.printStackTrace();
 						}
@@ -137,8 +135,8 @@ public class DataNode {
 							
 							
 							/* récupération du clé de la Map de Inode. */
-							String KeyMapInode = cmdsplit[4];
-//=================================String KeyMapInode = "fusion_locale_"+adresse.getHostName()+"_red";=========================================
+//							String KeyMapInode = cmdsplit[4];
+							String KeyMapInode = "fusion_locale_"+adresse.getHostName()+"_red";
 							//String name = KeyMapInode.substring(0, 3);
 							
 

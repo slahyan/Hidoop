@@ -24,8 +24,8 @@ public class HdfsServeur {
 			InetAddress adrNameNode = InetAddress.getByName(NameNode.NameNodeadresse);
 			/* Connexion avec le NameNode et récupération des objets de lecture
 			 * et d'écriture.*/
-//			Socket s = new Socket(Projet.address_NameNode, NameNode.portNameNodeClient);
-			Socket s = new Socket(adrNameNode, NameNode.portNameNodeClient);
+			Socket s = new Socket(Projet.address_NameNode, NameNode.portNameNodeClient);
+//			Socket s = new Socket(adrNameNode, NameNode.portNameNodeClient);
 			ObjectOutputStream bw = new ObjectOutputStream(s.getOutputStream());
 			ObjectInputStream br = new ObjectInputStream(s.getInputStream());
 			/* Envoi de la commande */
@@ -139,8 +139,8 @@ public class HdfsServeur {
 			 * Connexion avec le NameNode et récupération des objets de lecture
 			 * et d'écriture.
 			 */
-//			Socket s = new Socket(Projet.address_NameNode, NameNode.portNameNodeClient);
-			Socket s = new Socket(adrNameNode, NameNode.portNameNodeClient);
+			Socket s = new Socket(Projet.address_NameNode, NameNode.portNameNodeClient);
+//			Socket s = new Socket(adrNameNode, NameNode.portNameNodeClient);
 			ObjectOutputStream bw = new ObjectOutputStream(s.getOutputStream());
 			ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
 			/* Envoi de la commande */
