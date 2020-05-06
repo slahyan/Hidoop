@@ -37,41 +37,42 @@ public class LanceurWrite implements Runnable {
 		int i = 1;    // bloc number i
 		long size = this.taille; // la taille du fichier qui reste à envoyer
 		this.source.open(Format.OpenMode.R);
-		for (String machine : this.listeDeMachines) {
-			
-			String[] mach = machine.split("@");
-			String adresse = mach[0];
-			int port = Integer.parseInt(mach[1]);
+		
+		/** accès au fichier source en exclusion mutuelle*/
+//		synchronized(this.source){
+			for (String machine : this.listeDeMachines) {
 
-			if ((i < NbBlocs)&& (size > this.Facteur_Fregmentation)) {
-				nb_bit_ecr = this.Facteur_Fregmentation;
-			}else if((i == NbBlocs)&& (size > 0)){
-				nb_bit_ecr = size;
-			}
-			try {
+				String[] mach = machine.split("@");
+				String adresse = mach[0];
+				int port = Integer.parseInt(mach[1]);
 
-				long t1 = System.currentTimeMillis();
-				
-				nb_bit_envoye = HdfsServeur.writeFileInDN(i, adresse, port, localFSSourceFname, source, fmt, nb_bit_ecr, NbBlocs);
-				
-		        long t2 = System.currentTimeMillis();
-		        System.out.println("le bloc numéro " + i +" a été écrit pendant time in ms = "+(t2-t1));
-				
-				size = size - nb_bit_envoye;
-				if(nb_bit_envoye == 0) {
-					size = 0;
+				if ((i < NbBlocs)&& (size > this.Facteur_Fregmentation)) {
+					nb_bit_ecr = this.Facteur_Fregmentation;
+				}else if((i == NbBlocs)&& (size > 0)){
+					nb_bit_ecr = size;
 				}
-				if(nb_bit_envoye == -1) {
-					size = 0;
-					throw new NullPointerException();
+				try {
+					long t1 = System.currentTimeMillis();
+					nb_bit_envoye = HdfsServeur.writeFileInDN(i, adresse, port, localFSSourceFname, source, fmt, nb_bit_ecr, NbBlocs);
+					long t2 = System.currentTimeMillis();
+					System.out.println("le bloc numéro " + i +" a été écrit pendant time in ms = "+(t2-t1));
+					size = size - nb_bit_envoye;
+					if(nb_bit_envoye == 0) {
+						size = 0;
+					}
+					if(nb_bit_envoye == -1) {
+						size = 0;
+						throw new NullPointerException();
+					}
+				} catch (Exception e) {
+					System.out.println("Opération de write non effectuée");
+					break;
 				}
-			} catch (Exception e) {
-				System.out.println("Opération de write non effectuée");
-				break;
+				i++;
 			}
-			i++;
-		}
-		source.close();
+		
+		this.source.close();
 	}
+//	}
 
 }

@@ -89,6 +89,7 @@ public class HdfsClient {
 		long facteur = Facteur_Fragmentation;
 		long compt = 0;
 		int numbloc = 0;
+		System.out.println("Calcul de la taille du fichier ...");
 		boolean continuer = true;
 		while(continuer) {
 			while(compt<facteur) {
@@ -123,8 +124,8 @@ public class HdfsClient {
 			int numBlocs = listeDeMachines.size();
 			
 			/*chaque element est de la forme : adresse_de_DataNode@port_De_DataNode*/
-			System.out.println("facteur de fragmentation : " + Facteur_Fragmentation);
 			System.out.println("taille du fichier : " + taille);
+			System.out.println("facteur de fragmentation : " + Facteur_Fragmentation);
 			System.out.println("nb de blocs : " + numBlocs);
 			/** Envoi des données aux Machines (DataNodes) */
 			
@@ -141,7 +142,7 @@ public class HdfsClient {
 				pr.start();
 				/* On attend que l'éxécution du Thread pr soit terminée*/
 				pr.join();
-				System.out.println("Opération write a été terminé");
+//				System.out.println("Opération write a été terminé");
 
 			} catch (NullPointerException ex) {
 				System.out.println("le fichier n'existe pas ! veuillez ressayer");
