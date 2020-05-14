@@ -1,4 +1,4 @@
-package hdfs;
+apackage hdfs;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Map;
@@ -77,45 +77,47 @@ public class HdfsClient {
 			Facteur_Fragmentation = 100 * (long)(Math.pow(10, 6)) * 8;
 		}
 
-		/*Calcul du nombre de blocs*/
-		Format file;
-		if(fmt == Format.Type.LINE) {
-			file = new LineFormat(localFSSourceFname);
-		}else {
-			file = new KVFormat(localFSSourceFname);
-		}
-		file.open(Format.OpenMode.R);
-		KV FileKV = file.read();
-		long facteur = Facteur_Fragmentation;
-		long compt = 0;
-		int numbloc = 0;
-		System.out.println("Calcul de la taille du fichier ...");
-		boolean continuer = true;
-		while(continuer) {
-			while(compt<facteur) {
-				if(fmt == Format.Type.LINE) {
-					compt = compt + FileKV.v.length()*8;
-				}else {
-					compt = compt + (FileKV.k + KV.SEPARATOR + FileKV.v).length()*8;
-				}
-				
-				FileKV = file.read();
-				if(FileKV == null) {
-					continuer = false;
-					numbloc++;
-					break;
-				}
-			}
-			if(FileKV == null) {
-				continuer = false; // c'est la fin du fichier
-			}else {
-				continuer = true; // on passera à autre bloc
-				numbloc++;
-				compt = 0;  // on initialise le compteur après chaque bloc compté
-			}
-		}
-		file.close();
+//		/*Calcul du nombre de blocs*/
+//		Format file;
+//		if(fmt == Format.Type.LINE) {
+//			file = new LineFormat(localFSSourceFname);
+//		}else {
+//			file = new KVFormat(localFSSourceFname);
+//		}
+//		file.open(Format.OpenMode.R);
+//		KV FileKV = file.read();
+//		long facteur = Facteur_Fragmentation;
+//		long compt = 0;
+//		int numbloc = 0;
+//		System.out.println("Calcul de la taille du fichier ...");
+//		boolean continuer = true;
+//		while(continuer) {
+//			while(compt<facteur) {
+//				if(fmt == Format.Type.LINE) {
+//					compt = compt + FileKV.v.length()*8;
+//				}else {
+//					compt = compt + (FileKV.k + KV.SEPARATOR + FileKV.v).length()*8;
+//				}
+//				
+//				FileKV = file.read();
+//				if(FileKV == null) {
+//					continuer = false;
+//					numbloc++;
+//					break;
+//				}
+//			}
+//			if(FileKV == null) {
+//				continuer = false; // c'est la fin du fichier
+//			}else {
+//				continuer = true; // on passera à autre bloc
+//				numbloc++;
+//				compt = 0;  // on initialise le compteur après chaque bloc compté
+//			}
+//		}
+//		file.close();
 
+
+		int numbloc = (int) (taille/Facteur_Fragmentation);
 
 		
 		if (fichier.exists()) {
