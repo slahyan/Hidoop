@@ -1,9 +1,9 @@
 echo "nettoyage des machines..." 
-ssh demusset "pkill java " &
+ssh demusset "pkill java" &
 sleep 5
-ssh boole "pkill java " &
+ssh boole "pkill java ; rm -r /tmp/Hidoop" &
 sleep 5
-ssh yoda "pkill java" &
+ssh yoda "pkill java ; rm -r /tmp/Hidoop" &
 sleep 5
 ssh leia "cd ../../tmp ; rm -r Hidoop"
 echo "nettoyage terminé !"

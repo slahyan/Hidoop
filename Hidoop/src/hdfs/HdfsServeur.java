@@ -1,6 +1,7 @@
 package hdfs;
 
 import java.io.IOException;
+import java.io.EOFException;
 import java.io.File;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -99,7 +100,7 @@ public class HdfsServeur {
 							oos = new ObjectOutputStream(s.getOutputStream());
 							/* Envoi de la commande et la donnee*/
 							oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + 
-									'@' + Base64.getEncoder().encodeToString(String.valueOf(str).getBytes()));
+								'@' + str.toString());
 						}
 					}else {
 						if(numBloc == NbBlocs) {
