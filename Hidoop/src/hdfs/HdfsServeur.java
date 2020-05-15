@@ -103,9 +103,9 @@ public class HdfsServeur {
 								'@' + str.toString());
 						}
 					}else {
-						if(numBloc == NbBlocs) {
-							return -2;
-						}
+						//if(numBloc == NbBlocs) {
+						//	return -2;
+						//}
 						/** Dans ce cas on a terminé la lecture du fichier, on envoie alors ce qu'on a lu **/
 						s = new Socket(adrNode, port);
 						oos = new ObjectOutputStream(s.getOutputStream());
@@ -117,17 +117,17 @@ public class HdfsServeur {
 						throw new NullPointerException();
 					}
 				}catch (NullPointerException e) {
-					try {
+			//		try {
 						ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
 						String reponse = (String) ois.readObject();
-					}catch (EOFException ex) {
+			//		}catch (EOFException ex) {
 						//ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
 						//String reponse = (String) ois.readObject();
-						oos.flush();
-						oos.close();
-						s.close();
-						return nblu;
-					}
+			//			oos.flush();
+			//			oos.close();
+			//			s.close();
+			//			return nblu;
+			//		}
 					oos.flush();
 					oos.close();
 					s.close();

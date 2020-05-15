@@ -52,7 +52,7 @@ public class HdfsClient {
 		long taille;  // sa taille
 
 		/* on vérifie l'existence du fichier dans le local */
-		File fichier = new File(localFSSourceFname);
+		File fichier = new File(Projet.fichierSource + "/" + localFSSourceFname);
 		taille = fichier.length() * 8; // la taille du fichier en bits
 		/* on détérmine le facteur de fragmentation*/
 		long Facteur_Fragmentation;
@@ -77,47 +77,47 @@ public class HdfsClient {
 			Facteur_Fragmentation = 100 * (long)(Math.pow(10, 6)) * 8;
 		}
 
-//		/*Calcul du nombre de blocs*/
-//		Format file;
-//		if(fmt == Format.Type.LINE) {
-//			file = new LineFormat(localFSSourceFname);
-//		}else {
-//			file = new KVFormat(localFSSourceFname);
-//		}
-//		file.open(Format.OpenMode.R);
-//		KV FileKV = file.read();
-//		long facteur = Facteur_Fragmentation;
-//		long compt = 0;
-//		int numbloc = 0;
-//		System.out.println("Calcul de la taille du fichier ...");
-//		boolean continuer = true;
-//		while(continuer) {
-//			while(compt<facteur) {
-//				if(fmt == Format.Type.LINE) {
-//					compt = compt + FileKV.v.length()*8;
-//				}else {
-//					compt = compt + (FileKV.k + KV.SEPARATOR + FileKV.v).length()*8;
-//				}
-//				
-//				FileKV = file.read();
-//				if(FileKV == null) {
-//					continuer = false;
-//					numbloc++;
-//					break;
-//				}
-//			}
-//			if(FileKV == null) {
-//				continuer = false; // c'est la fin du fichier
-//			}else {
-//				continuer = true; // on passera à autre bloc
-//				numbloc++;
-//				compt = 0;  // on initialise le compteur après chaque bloc compté
-//			}
-//		}
-//		file.close();
+		/*Calcul du nombre de blocs*/
+		Format file;
+		if(fmt == Format.Type.LINE) {
+			file = new LineFormat(Projet.fichierSource + "/" + localFSSourceFname);
+		}else {
+			file = new KVFormat(Projet.fichierSource + "/" + localFSSourceFname);
+		}
+		file.open(Format.OpenMode.R);
+		KV FileKV = file.read();
+		long facteur = Facteur_Fragmentation;
+		long compt = 0;
+		int numbloc = 0;
+		System.out.println("Calcul de la taille du fichier ...");
+		boolean continuer = true;
+		while(continuer) {
+			while(compt<facteur) {
+				if(fmt == Format.Type.LINE) {
+					compt = compt + FileKV.v.length()*8;
+				}else {
+					compt = compt + (FileKV.k + KV.SEPARATOR + FileKV.v).length()*8;
+				}
+				
+				FileKV = file.read();
+				if(FileKV == null) {
+					continuer = false;
+					numbloc++;
+					break;
+				}
+			}
+			if(FileKV == null) {
+				continuer = false; // c'est la fin du fichier
+			}else {
+				continuer = true; // on passera à autre bloc
+				numbloc++;
+				compt = 0;  // on initialise le compteur après chaque bloc compté
+			}
+		}
+		file.close();
 
 
-		int numbloc = (int) (taille/Facteur_Fragmentation);
+	//	int numbloc = (int) (taille/Facteur_Fragmentation);
 		
 		
 		if (fichier.exists()) {
@@ -128,16 +128,16 @@ public class HdfsClient {
 			/*chaque element est de la forme : adresse_de_DataNode@port_De_DataNode*/
 			System.out.println("taille du fichier : " + taille);
 			System.out.println("facteur de fragmentation : " + Facteur_Fragmentation);
-			System.out.println("nb de blocs (on fera la vérification après l'écriture) : " + numBlocs);
+			System.out.println("nb de blocs : " + numBlocs);
 			/** Envoi des données aux Machines (DataNodes) */
 			
 			/* Création du fichier dans son format adéquat */
 			/* on supposera que le fichier texte à lire est*/
 			
 			if (fmt == Format.Type.LINE) {
-				source = new LineFormat(localFSSourceFname);
+				source = new LineFormat(Projet.fichierSource + "/" + localFSSourceFname);
 			} else {
-				source = new KVFormat(localFSSourceFname);
+				source = new KVFormat(Projet.fichierSource + "/" + localFSSourceFname);
 			}
 			try {
 				Thread pr = new Thread(new LanceurWrite(listeDeMachines, taille, source, fmt, localFSSourceFname, numBlocs, Facteur_Fragmentation));
@@ -154,6 +154,7 @@ public class HdfsClient {
 				e.printStackTrace();
 			}
 		} else {
+			fichier.mkdir();
 			System.out.println("Erreur : Fichier inexistant localement ou vous avez trompé du nom de fichier .");
 		}
 	}

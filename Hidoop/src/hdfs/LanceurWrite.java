@@ -57,7 +57,7 @@ public class LanceurWrite implements Runnable {
 					long t2 = System.currentTimeMillis();
 					
 					
-					if(nb_bit_envoye != -2) {
+				//	if(nb_bit_envoye != -2) {
 						System.out.println("le bloc numéro " + i +" a été écrit pendant time in ms = "+(t2-t1));
 						
 						size = size - nb_bit_envoye;
@@ -69,11 +69,11 @@ public class LanceurWrite implements Runnable {
 							size = 0;
 							throw new NullPointerException();
 						}
-					}else {
-						/*résultat retourné est -2 donc c'est la fin du fichier*/
-						System.out.println("Après vérification, le nombre de blocs alors est : " + (NbBlocs - 1) );
-						break;
-					}
+					//}else {
+					//	/*résultat retourné est -2 donc c'est la fin du fichier*/
+					//	System.out.println("Après vérification, le nombre de blocs alors est : " + (NbBlocs - 1) );
+					//	break;
+				//	}
 				} catch (Exception e) {
 					System.out.println("Opération de write non effectuée");
 					break;
