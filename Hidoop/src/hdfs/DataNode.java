@@ -46,12 +46,10 @@ public class DataNode {
 			/* Création de l'instance avec le port recu du NameNode */
 			DataNode datanode = new DataNode(port);
 
-			System.out.println("-------------------------------------------------------------------------------------------------------");
-			System.out.println("-------------------------------------------------------------------------------------------------------");
+			System.out.println("------------------------------------------------------------");
 			System.out.println(adresse.getHostName());
 			System.out.println("Data Node " + "dans la machine : " + adresse.getHostName() + " et dont le port est " + port + " a été bien lancée");
-			System.out.println("-------------------------------------------------------------------------------------------------------");
-			System.out.println("-------------------------------------------------------------------------------------------------------");
+			System.out.println("------------------------------------------------------------");
 
 			try {
 				s.close();

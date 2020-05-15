@@ -1,4 +1,4 @@
-apackage hdfs;
+package hdfs;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Map;
@@ -118,7 +118,7 @@ public class HdfsClient {
 
 
 		int numbloc = (int) (taille/Facteur_Fragmentation);
-
+		
 		
 		if (fichier.exists()) {
 			/* Récupération de la liste de machines (dataNode) où on va envoyer les fragments (Blocs) sous la forme "addresse@port*/
@@ -128,7 +128,7 @@ public class HdfsClient {
 			/*chaque element est de la forme : adresse_de_DataNode@port_De_DataNode*/
 			System.out.println("taille du fichier : " + taille);
 			System.out.println("facteur de fragmentation : " + Facteur_Fragmentation);
-			System.out.println("nb de blocs : " + numBlocs);
+			System.out.println("nb de blocs (on fera la vérification après l'écriture) : " + numBlocs);
 			/** Envoi des données aux Machines (DataNodes) */
 			
 			/* Création du fichier dans son format adéquat */

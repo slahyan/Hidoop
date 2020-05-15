@@ -98,19 +98,35 @@ public class HdfsServeur {
 							s = new Socket(adrNode, port);
 							oos = new ObjectOutputStream(s.getOutputStream());
 							/* Envoi de la commande et la donnee*/
-							oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + '@' + str.toString());
+							oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + 
+									'@' + Base64.getEncoder().encodeToString(String.valueOf(str).getBytes()));
 						}
 					}else {
-						/** Dans ce cas on a terminé la lecture du fichier **/
+						if(numBloc == NbBlocs) {
+							return -2;
+						}
+						/** Dans ce cas on a terminé la lecture du fichier, on envoie alors ce qu'on a lu **/
 						s = new Socket(adrNode, port);
 						oos = new ObjectOutputStream(s.getOutputStream());
 						/* Envoi de la commande et la donnee*/
-						oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + '@' + str.toString());
+//						oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + 
+//								'@' + Base64.getEncoder().encodeToString(String.valueOf(str).getBytes()));
+						oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + 
+								'@' + str.toString());
 						throw new NullPointerException();
 					}
 				}catch (NullPointerException e) {
-					ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
-					String reponse = (String) ois.readObject();
+					try {
+						ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+						String reponse = (String) ois.readObject();
+					}catch (EOFException ex) {
+						//ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+						//String reponse = (String) ois.readObject();
+						oos.flush();
+						oos.close();
+						s.close();
+						return nblu;
+					}
 					oos.flush();
 					oos.close();
 					s.close();
@@ -129,7 +145,6 @@ public class HdfsServeur {
 			return 0;
 		}
 	}
-
 	public static Map<String, String> getListInode(Commande cmd, String fileName, String NomResultat) {
 		Map<String, String> MapINodeRecu = new HashMap<String,String>();
 		try {

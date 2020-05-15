@@ -89,11 +89,9 @@ public class NameNode extends UnicastRemoteObject implements NameNodeInterface {
 			NameNode.NameNodeadresse = adresse.getHostAddress();
 
 
-			System.out.println("-------------------------------------------------------------------------------------------------------");
-			System.out.println("-------------------------------------------------------------------------------------------------------");
+			System.out.println("-------------------------------------------------------");
 			System.out.println("Name Node qui est dans la machine : " + adresse.getHostName() +" a été bien lancée");
-			System.out.println("-------------------------------------------------------------------------------------------------------");
-			System.out.println("-------------------------------------------------------------------------------------------------------");
+			System.out.println("-------------------------------------------------------");
 		} catch (UnknownHostException e) {
 			e.printStackTrace();
 		}
@@ -140,7 +138,7 @@ public class NameNode extends UnicastRemoteObject implements NameNodeInterface {
 				if (CmdLine[0].equals("CMD_WRITE")) {
 					String type = CmdLine[2];
 					int nbBlocs = Integer.parseInt(CmdLine[3]);
-					System.out.println("Reception d'une requete Write");
+				//	System.out.println("Reception d'une requete Write");
 					//				int nbBlocs = Integer.parseInt(CmdLine[2]); // numéros de blocs
 					/* chaque bloc est associé à une machine */
 					/* num Bloc => DataNode*/
@@ -201,7 +199,7 @@ public class NameNode extends UnicastRemoteObject implements NameNodeInterface {
 					/*récuperer le nom du fichier où on va stocker les fragments*/
 					String NomResultat = CmdLine[2];
 
-					System.out.println("Reception d'une requete Read ..");
+				//	System.out.println("Reception d'une requete Read ..");
 					Map<String, String> MapINode = new HashMap<String, String>();
 
 					/* On récupère la MapNode de l' INode associée à notre nom du fichier qu'on veut récupèrer*/

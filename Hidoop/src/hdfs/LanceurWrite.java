@@ -55,14 +55,24 @@ public class LanceurWrite implements Runnable {
 					long t1 = System.currentTimeMillis();
 					nb_bit_envoye = HdfsServeur.writeFileInDN(i, adresse, port, localFSSourceFname, source, fmt, nb_bit_ecr, NbBlocs);
 					long t2 = System.currentTimeMillis();
-					System.out.println("le bloc numéro " + i +" a été écrit pendant time in ms = "+(t2-t1));
-					size = size - nb_bit_envoye;
-					if(nb_bit_envoye == 0) {
-						size = 0;
-					}
-					if(nb_bit_envoye == -1) {
-						size = 0;
-						throw new NullPointerException();
+					
+					
+					if(nb_bit_envoye != -2) {
+						System.out.println("le bloc numéro " + i +" a été écrit pendant time in ms = "+(t2-t1));
+						
+						size = size - nb_bit_envoye;
+						if(nb_bit_envoye == 0) {
+							size = 0;
+						}
+
+						if(nb_bit_envoye == -1) {
+							size = 0;
+							throw new NullPointerException();
+						}
+					}else {
+						/*résultat retourné est -2 donc c'est la fin du fichier*/
+						System.out.println("Après vérification, le nombre de blocs alors est : " + (NbBlocs - 1) );
+						break;
 					}
 				} catch (Exception e) {
 					System.out.println("Opération de write non effectuée");
