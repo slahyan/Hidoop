@@ -55,7 +55,6 @@ public class HdfsClient {
 		if(taille <= 1 * (long)(Math.pow(10, 6)) * 8) {  // taille <= 1 mo
 			//le facteur de fragmentation est égal à 100 koctet
 			Facteur_Fragmentation = 100 * (long)(Math.pow(10, 3)) * 8;
-//			Facteur_Fragmentation = 300 * 8;
 		}else if( 1 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 30 * (long)(Math.pow(10, 6)) * 8) {    // 1 mo <= taille <= 30 Mo
 			//le facteur de fragmentation est égal à 900 Ko
 			Facteur_Fragmentation = 900 * (long)(Math.pow(10, 3)) * 8;
@@ -88,7 +87,7 @@ public class HdfsClient {
 		long facteur = Facteur_Fragmentation;
 		long compt = 0;
 		int numbloc = 0;
-		System.out.println("Calcul de la taille du fichier ...");
+		System.out.println("Calcul de la taille du fichier pour détérminer le nombre de blocs ...");
 		long t4 = System.currentTimeMillis();
 		boolean continuer = true;
 		while(continuer) {
@@ -119,7 +118,6 @@ public class HdfsClient {
 		System.out.println("Calcul de la taille du fichier été terminé en temps de " +(t5-t4) + " ms");
 		HdfsClient.tempsTaille = t5 - t4;
 
-		
 		if (fichier.exists()) {
 			/* Récupération de la liste de machines (dataNode) où on va envoyer les fragments (Blocs) sous la forme "addresse@port*/
 			ArrayList<String> listeDeMachines = HdfsServeur.getDataNode(Commande.CMD_WRITE, localFSSourceFname,fmt,numbloc);
@@ -129,10 +127,6 @@ public class HdfsClient {
 			System.out.println("taille du fichier : " + taille + " bit  et " + taille / ((long)(Math.pow(10, 6)) * 8) + " mo");
 			System.out.println("facteur de fragmentation : " + Facteur_Fragmentation + " bit  et " + Facteur_Fragmentation / ((long)(Math.pow(10, 6)) * 8) + " mo");
 			System.out.println("nb de blocs : " + numBlocs);
-			/** Envoi des données aux Machines (DataNodes) */
-			
-			/* Création du fichier dans son format adéquat */
-			/* on supposera que le fichier texte à lire est*/
 			
 			if (fmt == Format.Type.LINE) {
 				source = new LineFormat(Projet.fichierSource + "/" + localFSSourceFname);
@@ -140,6 +134,7 @@ public class HdfsClient {
 				source = new KVFormat(Projet.fichierSource + "/" + localFSSourceFname);
 			}
 			try {
+				/*Lancer un thread pour ecrire les blocs dans les machines*/
 				Thread pr = new Thread(new LanceurWrite(listeDeMachines, taille, source, fmt, localFSSourceFname, numBlocs, Facteur_Fragmentation));
 				pr.start();
 				/* On attend que l'éxécution du Thread pr soit terminée*/

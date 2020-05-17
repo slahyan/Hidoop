@@ -18,7 +18,7 @@ public class LanceurWrite implements Runnable {
 	private Format.Type fmt;
 	
 	public LanceurWrite(ArrayList<String> listeDataNodes, long taille, Format source, Format.Type fmt, String localFSSourceFname, int NumBlocs,
-			long fact) {
+		long fact) {
 		this.listeDeMachines = listeDataNodes;
 		this.taille = taille;
 		this.source = source;
@@ -32,57 +32,50 @@ public class LanceurWrite implements Runnable {
 	public void run() {
 		
 		long nb_bit_ecr = 0; /* Nombre de bits à  écrire dans la machine*/
-		long nb_bit_envoye = 0; /* Nombre de bits envoyé en réalité */
+		long nb_bit_envoye = 0; /* Nombre de bits envoyé en réalité qui correspond soit à nb_bit_ct ( avec quelques bits de près)
+									 ou bien le reste du ficiher si c'est le dernier bloc */
 		
 		int i = 1;    // bloc number i
 		long size = this.taille; // la taille du fichier qui reste à envoyer
+
+		/*Ouverture du fichier source en mode lecture*/
 		this.source.open(Format.OpenMode.R);
 		
-		/** accès au fichier source en exclusion mutuelle*/
-//		synchronized(this.source){
-			for (String machine : this.listeDeMachines) {
+		for (String machine : this.listeDeMachines) {
 
-				String[] mach = machine.split("@");
-				String adresse = mach[0];
-				int port = Integer.parseInt(mach[1]);
+			String[] mach = machine.split("@");
+			String adresse = mach[0];
+			int port = Integer.parseInt(mach[1]);
 
-				if ((i < NbBlocs)&& (size > this.Facteur_Fregmentation)) {
-					nb_bit_ecr = this.Facteur_Fregmentation;
-				}else if((i == NbBlocs)&& (size > 0)){
-					nb_bit_ecr = size;
-				}
-				try {
-					long t1 = System.currentTimeMillis();
-					nb_bit_envoye = HdfsServeur.writeFileInDN(i, adresse, port, localFSSourceFname, source, fmt, nb_bit_ecr, NbBlocs);
-					long t2 = System.currentTimeMillis();
-					
-					
-				//	if(nb_bit_envoye != -2) {
-						System.out.println("le bloc numéro " + i +" a été écrit pendant time in ms = "+(t2-t1));
-						
-						size = size - nb_bit_envoye;
-						if(nb_bit_envoye == 0) {
-							size = 0;
-						}
-
-						if(nb_bit_envoye == -1) {
-							size = 0;
-							throw new NullPointerException();
-						}
-					//}else {
-					//	/*résultat retourné est -2 donc c'est la fin du fichier*/
-					//	System.out.println("Après vérification, le nombre de blocs alors est : " + (NbBlocs - 1) );
-					//	break;
-				//	}
-				} catch (Exception e) {
-					System.out.println("Opération de write non effectuée");
-					break;
-				}
-				i++;
+			if ((i < NbBlocs)&& (size > this.Facteur_Fregmentation)) {
+				nb_bit_ecr = this.Facteur_Fregmentation;
+			}else if((i == NbBlocs)&& (size > 0)){
+				nb_bit_ecr = size;
 			}
-		
+			try {
+				long t1 = System.currentTimeMillis();
+				/*Appel à cette fonction qui permet d'envoyer un bloc de taille nb_bit_ecr,
+					mais puisque le lecture du fichier source se fait ligne par ligne, il se peut
+					qu'on dépasse ce nb_bit_ecr à quelques bits de près,
+					si jamais la lecture se fait caractère par caractère , on pouvait envoyer ce nombre de bit exacte */
+				nb_bit_envoye = HdfsServeur.writeFileInDN(i, adresse, port, localFSSourceFname, source, fmt, nb_bit_ecr, NbBlocs);
+				
+				long t2 = System.currentTimeMillis();
+				System.out.println("le bloc numéro " + i +" a été écrit pendant time in ms = "+(t2-t1));
+				size = size - nb_bit_envoye;
+				/*si nb_bit_envoye est égal à -1 , alors une erreur s'est passé lors de l'envoie*/
+				if(nb_bit_envoye == -1) {
+					size = 0;
+					throw new NullPointerException();
+				}
+			} catch (Exception e) {
+				System.out.println("Opération de write non effectuée");
+				break;
+			}
+			i++;
+		}
+		/*Fermeture du fichier source*/
 		this.source.close();
 	}
-//	}
 
 }

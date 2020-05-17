@@ -26,7 +26,6 @@ public class HdfsServeur {
 			/* Connexion avec le NameNode et récupération des objets de lecture
 			 * et d'écriture.*/
 			Socket s = new Socket(Projet.address_NameNode, NameNode.portNameNodeClient);
-//			Socket s = new Socket(adrNameNode, NameNode.portNameNodeClient);
 			ObjectOutputStream bw = new ObjectOutputStream(s.getOutputStream());
 			ObjectInputStream br = new ObjectInputStream(s.getInputStream());
 			/* Envoi de la commande */
@@ -70,10 +69,12 @@ public class HdfsServeur {
 	 *            : nombre de bits lu et envoyé au dataNode qui represente la taille du bloc          
 	 */
 	public static long writeFileInDN(int numBloc, String adresseNode, int port, String localFSSourceFname, Format blocfile,Format.Type fmt ,
-			long nb_bit_ecr, int NbBlocs) {
-		long nblu = 0;
-		StringBuilder str = new StringBuilder();
+		long nb_bit_ecr, int NbBlocs) {
+
+		long nblu = 0;  // nombre de bit lu en réalité
+		StringBuilder str = new StringBuilder(); // le bloc qu'on devra envoyer
 		String type;
+		
 		if (fmt == Format.Type.LINE) {type = "Line";}else {type = "Kv";}
 		try {
 			InetAddress adrNode = InetAddress.getByName(adresseNode);
@@ -103,43 +104,29 @@ public class HdfsServeur {
 								'@' + str.toString());
 						}
 					}else {
-						//if(numBloc == NbBlocs) {
-						//	return -2;
-						//}
 						/** Dans ce cas on a terminé la lecture du fichier, on envoie alors ce qu'on a lu **/
 						s = new Socket(adrNode, port);
 						oos = new ObjectOutputStream(s.getOutputStream());
 						/* Envoi de la commande et la donnee*/
-//						oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + 
-//								'@' + Base64.getEncoder().encodeToString(String.valueOf(str).getBytes()));
 						oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + 
-								'@' + str.toString());
+							'@' + str.toString());
 						throw new NullPointerException();
 					}
 				}catch (NullPointerException e) {
-			//		try {
-						ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
-						String reponse = (String) ois.readObject();
-			//		}catch (EOFException ex) {
-						//ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
-						//String reponse = (String) ois.readObject();
-			//			oos.flush();
-			//			oos.close();
-			//			s.close();
-			//			return nblu;
-			//		}
+					ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+					String reponse = (String) ois.readObject();
 					oos.flush();
 					oos.close();
 					s.close();
 					return nblu;
 				}
 			}
-				ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
-				String reponse = (String) ois.readObject();
-				oos.flush();
-				oos.close();
-				s.close();
-				return 0;
+			ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+			String reponse = (String) ois.readObject();
+			oos.flush();
+			oos.close();
+			s.close();
+			return nblu;
 			
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -156,7 +143,6 @@ public class HdfsServeur {
 			 * et d'écriture.
 			 */
 			Socket s = new Socket(Projet.address_NameNode, NameNode.portNameNodeClient);
-//			Socket s = new Socket(adrNameNode, NameNode.portNameNodeClient);
 			ObjectOutputStream bw = new ObjectOutputStream(s.getOutputStream());
 			ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
 			/* Envoi de la commande */
@@ -188,104 +174,104 @@ public class HdfsServeur {
 	 * 			  : nom qu'on donnera au fichier resultat
 	 */
 	public static void readFileFromDN(String fileName, String localName, Format.Type fmt, Map<String, String> MapINode,
-			Format resultat) {
+		Format resultat) {
 		try {
 			int blocCourant = 1;
-            new File(Projet.path + "/lecture").mkdir();
+			new File(Projet.path + "/lecture").mkdir();
 			if (fmt == Format.Type.LINE) {
 				resultat = new LineFormat(Projet.path + "/lecture/" + localName);
 			} else {
 				resultat = new KVFormat(Projet.path + "/lecture/" + localName);}
-			resultat.open(Format.OpenMode.W);
-			String KeyMapInode,machine;
-			int NumBloc = MapINode.size();
-			String cle = "";
-			Boolean isHdfs = false;
-			if(localName.length() >= 13) {
-				if(!localName.substring(0, 13).equals("fusion_totale")) {
+				resultat.open(Format.OpenMode.W);
+				String KeyMapInode,machine;
+				int NumBloc = MapINode.size();
+				String cle = "";
+				Boolean isHdfs = false;
+				if(localName.length() >= 13) {
+					if(!localName.substring(0, 13).equals("fusion_totale")) {
+						/*pour le Hdfs*/
+						isHdfs = true;
+					}else {
+						isHdfs = false;
+					}
+				}else {
 					/*pour le Hdfs*/
 					isHdfs = true;
+				}
+				if(isHdfs) {
+					for(int i = 1; i <= NumBloc ; i++) {
+						cle = "Bloc" + Integer.toString(i);
+						machine = MapINode.get(cle);
+						String[] mach = machine.split("@");
+						String adresse = mach[0];
+						int port = Integer.parseInt(mach[1]);
+						/* Récupération de l'adresse du DataNode */
+						/*Connexion avec le DataNode et récupération des objets de lecture et d'écriture.*/
+						Socket s = new Socket(adresse, port);
+						ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+						ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
+						/* Envoi de la commande */
+						String type;
+						if (fmt == Format.Type.LINE) {
+							type = "Line";
+						}else {type = "Kv";}
+
+						oos.writeObject("CMD_READ" + '@' + fileName + '@' + blocCourant + '@' + type + '@' + cle);
+						oos.flush();
+						try {
+							String donnee = (String) ois.readObject();
+							resultat.write(donnee);
+						}catch(Exception e) {
+							System.out.print("erreur");
+							continue;
+						}
+						blocCourant++;
+						oos.close();
+						s.close();
+
+					}
 				}else {
-					isHdfs = false;
-				}
-			}else {
-				/*pour le Hdfs*/
-				isHdfs = true;
-			}
-			if(isHdfs) {
-				for(int i = 1; i <= NumBloc ; i++) {
-					cle = "Bloc" + Integer.toString(i);
-					machine = MapINode.get(cle);
-					String[] mach = machine.split("@");
-					String adresse = mach[0];
-					int port = Integer.parseInt(mach[1]);
-					/* Récupération de l'adresse du DataNode */
-					/*Connexion avec le DataNode et récupération des objets de lecture et d'écriture.*/
-					Socket s = new Socket(adresse, port);
-					ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
-					ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
-					/* Envoi de la commande */
-					String type;
-					if (fmt == Format.Type.LINE) {
-						type = "Line";
-					}else {type = "Kv";}
-
-					oos.writeObject("CMD_READ" + '@' + fileName + '@' + blocCourant + '@' + type + '@' + cle);
-					oos.flush();
-					try {
-						String donnee = (String) ois.readObject();
-						resultat.write(donnee);
-					}catch(Exception e) {
-						System.out.print("erreur");
-						continue;
+					for(Map.Entry<String, String> entry : MapINode.entrySet()){
+						KeyMapInode = entry.getKey();
+						machine = entry.getValue();
+						String[] mach = machine.split("@");
+						String adresse = mach[0];
+						int port = Integer.parseInt(mach[1]);
+						/* Récupération de l'adresse du DataNode */
+						/*Connexion avec le DataNode et récupération des objets de lecture et d'écriture.*/
+						System.out.println(" ");
+						Socket s = new Socket(adresse, port);
+						ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+						ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
+						/* Envoi de la commande */
+						String type;
+						if (fmt == Format.Type.LINE) {type = "Line";}else {type = "Kv";}
+						oos.writeObject("CMD_READ" + '@' + fileName + '@' + blocCourant + '@' + type + '@' + KeyMapInode);
+						oos.flush();
+						try {
+							String donnee = (String) ois.readObject();
+							resultat.write(donnee);
+						}catch(Exception e) {
+							System.out.print("erreur");
+							continue;
+						}
+						blocCourant++;
+						oos.close();
+						s.close();
 					}
-					blocCourant++;
-					oos.close();
-					s.close();
+				}
 
-				}
-			}else {
-				for(Map.Entry<String, String> entry : MapINode.entrySet()){
-					KeyMapInode = entry.getKey();
-					machine = entry.getValue();
-					String[] mach = machine.split("@");
-					String adresse = mach[0];
-					int port = Integer.parseInt(mach[1]);
-					/* Récupération de l'adresse du DataNode */
-					/*Connexion avec le DataNode et récupération des objets de lecture et d'écriture.*/
-					System.out.println(" ");
-					Socket s = new Socket(adresse, port);
-					ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
-					ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
-					/* Envoi de la commande */
-					String type;
-					if (fmt == Format.Type.LINE) {type = "Line";}else {type = "Kv";}
-					oos.writeObject("CMD_READ" + '@' + fileName + '@' + blocCourant + '@' + type + '@' + KeyMapInode);
-					oos.flush();
-					try {
-						String donnee = (String) ois.readObject();
-						resultat.write(donnee);
-					}catch(Exception e) {
-						System.out.print("erreur");
-						continue;
-					}
-					blocCourant++;
-					oos.close();
-					s.close();
-				}
+				resultat.close();
 			}
-
-			resultat.close();
+			catch (IOException ex) {
+				ex.printStackTrace();
+			}
 		}
-		catch (IOException ex) {
-			ex.printStackTrace();
-		}
-	}
 
-	public static void deleteBloc(int numBloc, String adresse, int port, String fileName) {
-		try {
-			/* Récupération de l'adresse du DataNode */
-			InetAddress adrNode = InetAddress.getByName(adresse);
+		public static void deleteBloc(int numBloc, String adresse, int port, String fileName) {
+			try {
+				/* Récupération de l'adresse du DataNode */
+				InetAddress adrNode = InetAddress.getByName(adresse);
 			/*
 			 * Connexion avec le DataNode et récupération des objets de lecture
 			 * et d'écriture.

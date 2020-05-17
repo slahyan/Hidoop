@@ -34,7 +34,6 @@ public class DataNode {
 			/* Connexion au NameNode */
 			InetAddress adrnamenode = InetAddress.getByName(NameNode.NameNodeadresse);
 			Socket s = new Socket(Projet.address_NameNode, NameNode.portNameNodeData);
-//			Socket s = new Socket(adresse, NameNode.portNameNodeData);
 			/* Récupération des objets de lecture et d'écriture sur le socket. */
 			ObjectOutputStream bw = new ObjectOutputStream(s.getOutputStream());
 			ObjectInputStream br = new ObjectInputStream(s.getInputStream());
@@ -50,7 +49,6 @@ public class DataNode {
 			System.out.println(adresse.getHostName());
 			System.out.println("Data Node " + "dans la machine : " + adresse.getHostName() + " et dont le port est " + port + " a été bien lancée");
 			System.out.println("------------------------------------------------------------");
-
 			try {
 				s.close();
 				/* Démarrage du serveur de socket */
@@ -86,8 +84,6 @@ public class DataNode {
 							/* récupération du type du format. */
 							String type = cmdsplit[3];
 							/*lecture de la donnée associée (ligne) à la commande*/
-							//		String data_recu = (String) br1.readLine();
-							//String data_recu = (String) br1.readObject();
 							String data_recu = cmdsplit[4];
 							/*Création du Répértoire avec le nom du fichier s'il existe pas*/
 							String[] tab = filename.split(".txt");
@@ -111,9 +107,11 @@ public class DataNode {
 							resultat.close();
 							/* on ajoute le bloc à la liste des blocs*/
 							datanode.listebloc.put(filename, numBloc);
-							/*on ferme le socket*/
+							
+							/*on envoie un signal pour informer le HdfsServeur qu'on a bien reçu la donnée */
 							ous.writeObject("close");
-
+							
+							/*on ferme le socket*/
 							ous.flush();
 							ous.close();
 							br1.close();
@@ -135,7 +133,6 @@ public class DataNode {
 							/* récupération du clé de la Map de Inode. */
 //							String KeyMapInode = cmdsplit[4];
 							String KeyMapInode = "fusion_locale_"+adresse.getHostName()+"_red";
-							//String name = KeyMapInode.substring(0, 3);
 							
 
 							
