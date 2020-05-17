@@ -49,6 +49,103 @@ public class HdfsServeur {
 		return listeMachines;
 	}
 
+	/**
+	 * Methode qui contacte le DataNode et lui envoie un fichier (fragment) à stocker.
+	 * 
+	 * @param numBloc
+	 *            : numéro du bloc
+	 * @param adresseNode
+	 *            : adresse du dataNode à contacter
+	 * @param port
+	 *            : numéro de port de la machine (datanode)
+	 * @param localFSSourceFname
+	 *            : nom du fichier
+	 * @param blocfile
+	 *            : le fichier bloc à stocker
+	 * @param nb_bit_ecr
+	 *            : nombre total de byte à écrire
+	 * @param NbBlocs
+	 *            : nombre de Blocs  
+	 * @return
+	 *            : nombre de bits lu et envoyé au dataNode qui represente la taille du bloc          
+	 */
+	public static long writeFileInDN(int numBloc, String adresseNode, int port, String localFSSourceFname, Format blocfile,Format.Type fmt ,
+			long nb_bit_ecr, int NbBlocs) {
+		long nblu = 0;
+		StringBuilder str = new StringBuilder();
+		String type;
+		if (fmt == Format.Type.LINE) {type = "Line";}else {type = "Kv";}
+		try {
+			InetAddress adrNode = InetAddress.getByName(adresseNode);
+			Socket s = null;
+			ObjectOutputStream oos = null;
+			while (nblu < nb_bit_ecr) {
+				KV FileKV = blocfile.read();
+				try {
+					if(FileKV != null) {
+						if (type.equals("Line")) {
+							/* Calcul du nombre de bits lu */
+							nblu = nblu + FileKV.v.length()*8;
+							str.append(FileKV.v);
+						}else {
+							/* Calcul du nombre de bits lu */
+							nblu = nblu + (FileKV.k + KV.SEPARATOR + FileKV.v).length()*8;
+							str.append(FileKV.k + KV.SEPARATOR + FileKV.v);
+						}
+						if(nblu < nb_bit_ecr) {
+							str.append("\n");
+						}
+						if(nblu >= nb_bit_ecr) {
+							s = new Socket(adrNode, port);
+							oos = new ObjectOutputStream(s.getOutputStream());
+							/* Envoi de la commande et la donnee*/
+							oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + 
+								'@' + str.toString());
+						}
+					}else {
+						//if(numBloc == NbBlocs) {
+						//	return -2;
+						//}
+						/** Dans ce cas on a terminé la lecture du fichier, on envoie alors ce qu'on a lu **/
+						s = new Socket(adrNode, port);
+						oos = new ObjectOutputStream(s.getOutputStream());
+						/* Envoi de la commande et la donnee*/
+//						oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + 
+//								'@' + Base64.getEncoder().encodeToString(String.valueOf(str).getBytes()));
+						oos.writeObject("CMD_WRITE" + '@' + localFSSourceFname + '@' + numBloc + '@' + type + 
+								'@' + str.toString());
+						throw new NullPointerException();
+					}
+				}catch (NullPointerException e) {
+			//		try {
+						ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+						String reponse = (String) ois.readObject();
+			//		}catch (EOFException ex) {
+						//ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+						//String reponse = (String) ois.readObject();
+			//			oos.flush();
+			//			oos.close();
+			//			s.close();
+			//			return nblu;
+			//		}
+					oos.flush();
+					oos.close();
+					s.close();
+					return nblu;
+				}
+			}
+				ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+				String reponse = (String) ois.readObject();
+				oos.flush();
+				oos.close();
+				s.close();
+				return 0;
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			return 0;
+		}
+	}
 	public static Map<String, String> getListInode(Commande cmd, String fileName, String NomResultat) {
 		Map<String, String> MapINodeRecu = new HashMap<String,String>();
 		try {

@@ -8,11 +8,7 @@ import config.Projet;
 
 public class HdfsClient {
 
-	private static void usage() {
-		System.out.println("Usage: java HdfsClient read <file>");
-		System.out.println("Usage: java HdfsClient write <line|kv> <file>");
-		System.out.println("Usage: java HdfsClient delete <file>");
-	}
+	public static long tempsTaille ;
 
 	public static void HdfsDelete(String FileName) {
 		/* récupération du noeud du fichier */
@@ -55,26 +51,29 @@ public class HdfsClient {
 		File fichier = new File(Projet.fichierSource + "/" + localFSSourceFname);
 		taille = fichier.length() * 8; // la taille du fichier en bits
 		/* on détérmine le facteur de fragmentation*/
-		long Facteur_Fragmentation;
+		long Facteur_Fragmentation ;
 		if(taille <= 1 * (long)(Math.pow(10, 6)) * 8) {  // taille <= 1 mo
-			//la taille du fichier est inférieure à 1 mo donc le facteur de fragmentation est égal à 100 koctet
+			//le facteur de fragmentation est égal à 100 koctet
 			Facteur_Fragmentation = 100 * (long)(Math.pow(10, 3)) * 8;
 //			Facteur_Fragmentation = 300 * 8;
 		}else if( 1 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 30 * (long)(Math.pow(10, 6)) * 8) {    // 1 mo <= taille <= 30 Mo
-			//la taille du fichier est inférieure à 10 Mo donc le facteur de fragmentation est égal à 900 Ko
+			//le facteur de fragmentation est égal à 900 Ko
 			Facteur_Fragmentation = 900 * (long)(Math.pow(10, 3)) * 8;
 		}else if(30 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 150 * (long)(Math.pow(10, 6)) * 8){ // 30 Mo < taille <= 150 Mo
-			//la taille du fichier est inférieure à 150 Mo donc le facteur de fragmentation est égal à 5 Mo
+			//le facteur de fragmentation est égal à 5 Mo
 			Facteur_Fragmentation = 5 * (long)(Math.pow(10, 6)) * 8;
 		}else if(150 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 600 * (long)(Math.pow(10, 6)) * 8){ // 150 Mo < taille <= 600 Mo
-			//la taille du fichier est inférieure à 150 Mo donc le facteur de fragmentation est égal à 32 Mo
+			//le facteur de fragmentation est égal à 32 Mo
 			Facteur_Fragmentation = 32 * (long)(Math.pow(10, 6)) * 8;
 		}else if(600 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 1500 * (long)(Math.pow(10, 6)) * 8){ // 600 Mo < taille <= 1.5 Gb
-			//la taille du fichier est inférieure à 150 Mo donc le facteur de fragmentation est égal à 64 Mo
+			//le facteur de fragmentation est égal à 64 Mo
 			Facteur_Fragmentation = 64 * (long)(Math.pow(10, 6)) * 8;
-		}else {
-			//sinon le facteur de fragmentation est égal à 100 Mo
+		}else if(1500 * (long)(Math.pow(10, 6)) * 8 < taille && taille <= 6000 * (long)(Math.pow(10, 6)) * 8){ // 1.5 Gb  < taille <= 6 Gb
+			//le facteur de fragmentation est égal à 100 Mo
 			Facteur_Fragmentation = 100 * (long)(Math.pow(10, 6)) * 8;
+		}else {
+			//sinon le facteur de fragmentation est égal à 130 Mo
+			Facteur_Fragmentation = 130 * (long)(Math.pow(10, 6)) * 8;
 		}
 
 		/*Calcul du nombre de blocs*/
@@ -90,6 +89,7 @@ public class HdfsClient {
 		long compt = 0;
 		int numbloc = 0;
 		System.out.println("Calcul de la taille du fichier ...");
+		long t4 = System.currentTimeMillis();
 		boolean continuer = true;
 		while(continuer) {
 			while(compt<facteur) {
@@ -115,10 +115,10 @@ public class HdfsClient {
 			}
 		}
 		file.close();
+		long t5 = System.currentTimeMillis();
+		System.out.println("Calcul de la taille du fichier été terminé en temps de " +(t5-t4) + " ms");
+		HdfsClient.tempsTaille = t5 - t4;
 
-
-	//	int numbloc = (int) (taille/Facteur_Fragmentation);
-		
 		
 		if (fichier.exists()) {
 			/* Récupération de la liste de machines (dataNode) où on va envoyer les fragments (Blocs) sous la forme "addresse@port*/
@@ -126,8 +126,8 @@ public class HdfsClient {
 			int numBlocs = listeDeMachines.size();
 			
 			/*chaque element est de la forme : adresse_de_DataNode@port_De_DataNode*/
-			System.out.println("taille du fichier : " + taille);
-			System.out.println("facteur de fragmentation : " + Facteur_Fragmentation);
+			System.out.println("taille du fichier : " + taille + " bit  et " + taille / ((long)(Math.pow(10, 6)) * 8) + " mo");
+			System.out.println("facteur de fragmentation : " + Facteur_Fragmentation + " bit  et " + Facteur_Fragmentation / ((long)(Math.pow(10, 6)) * 8) + " mo");
 			System.out.println("nb de blocs : " + numBlocs);
 			/** Envoi des données aux Machines (DataNodes) */
 			
@@ -144,7 +144,6 @@ public class HdfsClient {
 				pr.start();
 				/* On attend que l'éxécution du Thread pr soit terminée*/
 				pr.join();
-//				System.out.println("Opération write a été terminé");
 
 			} catch (NullPointerException ex) {
 				System.out.println("le fichier n'existe pas ! veuillez ressayer");

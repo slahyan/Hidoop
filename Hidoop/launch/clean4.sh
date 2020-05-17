@@ -1,14 +1,14 @@
 echo "nettoyage des machines..." 
 ssh demusset "pkill java" &
-sleep 5
+sleep 2
 ssh boole "pkill java ; rm -r /tmp/Hidoop" &
-sleep 5
+sleep 2
 ssh kiss "pkill java ; rm -r /tmp/Hidoop" &
-sleep 5
+sleep 2
 ssh queen "pkill java ; rm -r /tmp/Hidoop" &
-sleep 5
+sleep 2
 ssh yoda "pkill java ; rm -r /tmp/Hidoop" &
-sleep 5
+sleep 2
 ssh leia "cd ../../tmp ; rm -r Hidoop"
 echo "nettoyage terminé !"
 

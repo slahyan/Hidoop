@@ -11,6 +11,7 @@ import formats.FormatReader;
 import formats.FormatWriter;
 import formats.KV;
 import hdfs.HdfsClient;
+
 import application.GenerateurSequenceHalton;
 
 
@@ -84,7 +85,7 @@ public class QuasiMonteCarlo implements MapReduce {
         boolean bool = true;
         while (nombres_tentatives < 5 && bool) {
 		    Job j = new Job();
-		    GenerateurSequenceHalton.generateurFichier("sourceMonteCarlo.txt", 1000);
+		    GenerateurSequenceHalton.generateurFichier("sourceMonteCarlo.txt", Integer.parseInt(args[0]));
 		    j.setInputFormat(Format.Type.LINE);
 		    j.setInputFname("sourceMonteCarlo.txt");
 		    j.setOutputFname("pi_estimation.txt");
